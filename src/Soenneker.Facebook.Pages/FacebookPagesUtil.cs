@@ -94,7 +94,7 @@ public sealed class FacebookPagesUtil : IFacebookPagesUtil
             {
                 Url = urls[i], Published = false
             }, cancellationToken: cancellationToken).ConfigureAwait(false);
-            AddText(body, $"attached_media[{i}]", new System.Text.Json.Nodes.JsonObject { ["media_fbid"] = RequireId(photo?.Id) }.ToJsonString());
+            AddText(body, $"attached_media[{i}]", string.Concat("{\"media_fbid\":\"", System.Text.Json.JsonEncodedText.Encode(RequireId(photo?.Id)).ToString(), "\"}"));
         }
         var response = await client[pageId].Feed.PostAsync(body, cancellationToken: cancellationToken).ConfigureAwait(false);
         return RequireId(response?.Id);
