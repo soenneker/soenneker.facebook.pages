@@ -86,17 +86,19 @@ public sealed class FacebookPagesUtil : IFacebookPagesUtil
             ValidateUrl(urls[i], nameof(imageUrls));
         }
         var client = await _clientUtil.Get(cancellationToken).ConfigureAwait(false);
+        var page = client[pageId];
+        var photos = page.Photos;
         var body = new MultipartBody();
         AddText(body, "message", message);
         for (int i = 0; i < urls.Length; i++)
         {
-            var photo = await client[pageId].Photos.PostAsync(new PostIdPhotosXWwwFormUrlencodedRequest
+            var photo = await photos.PostAsync(new PostIdPhotosXWwwFormUrlencodedRequest
             {
                 Url = urls[i], Published = false
             }, cancellationToken: cancellationToken).ConfigureAwait(false);
             AddText(body, $"attached_media[{i}]", string.Concat("{\"media_fbid\":\"", JavaScriptEncoder.Default.Encode(RequireId(photo?.Id)), "\"}"));
         }
-        var response = await client[pageId].Feed.PostAsync(body, cancellationToken: cancellationToken).ConfigureAwait(false);
+        var response = await page.Feed.PostAsync(body, cancellationToken: cancellationToken).ConfigureAwait(false);
         return RequireId(response?.Id);
     }
 
