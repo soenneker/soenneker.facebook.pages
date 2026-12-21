@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.Json;
+using System.Text.Encodings.Web;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Kiota.Abstractions;
@@ -94,7 +94,7 @@ public sealed class FacebookPagesUtil : IFacebookPagesUtil
             {
                 Url = urls[i], Published = false
             }, cancellationToken: cancellationToken).ConfigureAwait(false);
-            AddText(body, $"attached_media[{i}]", string.Concat("{\"media_fbid\":\"", System.Text.Json.JsonEncodedText.Encode(RequireId(photo?.Id)).ToString(), "\"}"));
+            AddText(body, $"attached_media[{i}]", string.Concat("{\"media_fbid\":\"", JavaScriptEncoder.Default.Encode(RequireId(photo?.Id)), "\"}"));
         }
         var response = await client[pageId].Feed.PostAsync(body, cancellationToken: cancellationToken).ConfigureAwait(false);
         return RequireId(response?.Id);
